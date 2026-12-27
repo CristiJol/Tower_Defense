@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 
 namespace Tower_Defense
 {
@@ -27,7 +27,14 @@ namespace Tower_Defense
         {
             if (!Engine.isPaused) // Adaugă această verificare pentru a opri mișcarea proiectilului în timpul pauzei
             {
-                float percent = (float)speed / Engine.Distance(position, target);
+                float distance = Engine.Distance(position, target);
+                if (distance <= 0.001f)
+                {
+                    lifespan = 0;
+                    Engine.projectiles.Remove(this);
+                    return;
+                }
+                float percent = (float)speed / distance;
                 float x = position.X + percent * (target.X - position.X);
                 float y = position.Y + percent * (target.Y - position.Y);
                 position = new PointF(x, y);
