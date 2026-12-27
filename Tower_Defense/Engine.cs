@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -12,6 +12,10 @@ namespace Tower_Defense
             get { return form.isPaused; }
         }
         public static bool isGameWon = false;
+        public static int currentWaveNumber = 1;
+        public static int totalWaves = 3;
+        public static int enemiesDefeated = 0;
+        public const int KillReward = 25;
 
         
 
@@ -43,14 +47,30 @@ namespace Tower_Defense
             bitmap = new Bitmap(form.pictureBox1.Width, form.pictureBox1.Height);
             graphics = Graphics.FromImage(bitmap);
             CreateTiles();
-
-            currentWave.Add(new Enemy(enemyImage, 15, 20, 50, tilex, tiley , 0));
-            currentWave.Add(new Enemy(enemyImage, 15, 20, 50, tilex, tiley, 5));
-            currentWave.Add(new Enemy(enemyImage, 10, 20, 50, tilex, tiley, 15));
-            currentWave.Add(new Enemy(enemyImage, 10, 20, 50, tilex, tiley, 25));
-            currentWave.Add(new Enemy(enemyImage, 15, 20, 50, tilex, tiley, 35));
+            currentWaveNumber = 1;
+            enemiesDefeated = 0;
+            castleHealth = 100;
+            time = 0;
+            towers.Clear();
+            enemies.Clear();
+            projectiles.Clear();
+            StartWave(currentWaveNumber);
 
         }
+        // Fiecare val aduce mai mulți inamici, mai rezistenți.
+        public static void StartWave(int wave)
+        {
+            currentWave.Clear();
+            int enemyCount = 4 + wave;              // valul 1: 5, valul 2: 6, valul 3: 7
+            int health = 40 + wave * 10;            // 50 / 60 / 70
+            for (int i = 0; i < enemyCount; i++)
+            {
+                double speed = (i % 2 == 0) ? 15 : 10;
+                int spawnDelay = i * 10;
+                currentWave.Add(new Enemy(enemyImage, speed, 20, health, tilex, tiley, (int)time + spawnDelay));
+            }
+        }
+
         public static void Tick()
         {
             if (!isPaused)
@@ -98,12 +118,21 @@ namespace Tower_Defense
                 {
                     enemies.Remove(enemies[i]);
                     i--;
-                    form.CurrentMoney += 25;
+                    enemiesDefeated++;
+                    form.CurrentMoney += KillReward;
                 }
             }
-            if (enemies.Count == 0 && currentWave.Count == 0)
+            if (enemies.Count == 0 && currentWave.Count == 0 && castleHealth > 0)
             {
-                isGameWon = true;
+                if (currentWaveNumber < totalWaves)
+                {
+                    currentWaveNumber++;
+                    StartWave(currentWaveNumber);
+                }
+                else
+                {
+                    isGameWon = true;
+                }
             }
         }
         public static void MoveEnemies()
@@ -146,7 +175,11 @@ namespace Tower_Defense
 
         public static void AddNewTower(Point location)
         {
-            if (tiles[location.X / tilex, location.Y / tiley].isPlaceable)
+            int tileColumn = location.X / tilex;
+            int tileRow = location.Y / tiley;
+            if (tileColumn < 0 || tileColumn >= nrx || tileRow < 0 || tileRow >= nry)
+                return;
+            if (tiles[tileColumn, tileRow].isPlaceable)
             {
                 isBlur = false;
                 Image img=null;
@@ -181,7 +214,7 @@ namespace Tower_Defense
                     Tower tower = new Tower(range, cost, tilex, tiley, img, new Point(location.X / tilex * tilex, location.Y / tiley * tiley), attack);
                     towers.Add(tower);
                     selectedTower = tower;
-                    tiles[location.X / tilex, location.Y / tiley].isPlaceable = false;
+                    tiles[tileColumn, tileRow].isPlaceable = false;
                     form.ID = 0;
                     form.CurrentMoney -= cost;
                 }
@@ -190,6 +223,8 @@ namespace Tower_Defense
         }
         public static void SelectTower(Point location)
         {
+            if (location.X < 0 || location.Y < 0 || location.X >= nrx * tilex || location.Y >= nry * tiley)
+                return;
             foreach(Tower tower in towers)
             {
                 if (tower.position == new Point(location.X / tilex * tilex, location.Y / tiley * tiley))
@@ -260,11 +295,11 @@ namespace Tower_Defense
                 {
                     if(!tiles[i,j].isPlaceable)
                     {
-                        graphics.FillRectangle(new SolidBrush(Color.FromArgb(150, Color.Red)),i * tilex,j * tiley, tilex,tiley);
+                        using (var brush = new SolidBrush(Color.FromArgb(150, Color.Red))) graphics.FillRectangle(brush, i * tilex, j * tiley, tilex, tiley);
                     }
                     else
                     {
-                        graphics.FillRectangle(new SolidBrush(Color.FromArgb(150, Color.Green)), i * tilex, j * tiley, tilex, tiley);
+                        using (var brush = new SolidBrush(Color.FromArgb(150, Color.Green))) graphics.FillRectangle(brush, i * tilex, j * tiley, tilex, tiley);
                     }
                 }
             }
