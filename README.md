@@ -1,13 +1,17 @@
 # Tower Defense
 
-A tower defense game built in **C# with Windows Forms**, developed as a university project.
+A tower defense game built in **C# with Windows Forms**, developed as a
+university project and improved afterwards.
 
 ## Gameplay
-- Enemies advance in waves along a path toward the castle
-- The player places towers on a tile grid to stop them
-- Towers detect enemies in range and fire projectiles
+- Enemies advance in **3 waves** along a path toward the castle; each wave
+  brings more enemies with more health
+- The player places three types of towers (different range, cost and damage)
+  on a tile grid to stop them
+- Towers detect the nearest enemy in range and fire projectiles
+- Enemies show a **health bar**; defeating one earns gold for new towers
 - Castle health decreases when enemies get through
-- Start screen, pause screen and victory screen included
+- Start screen, pause screen (Esc) and victory screen included
 
 ## Tech
 C# · .NET / Windows Forms · OOP · 2D rendering with System.Drawing
