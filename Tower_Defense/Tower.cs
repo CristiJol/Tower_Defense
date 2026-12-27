@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 
 namespace Tower_Defense
 {
@@ -29,10 +29,12 @@ namespace Tower_Defense
 
         public void DrawRange()
         {
-            var brush = new SolidBrush(Color.FromArgb(100, Color.Gray));
-            Pen pen = new Pen(brush, 5);
-            Engine.graphics.FillEllipse(brush, position.X + Engine.tilex / 2 - (float)range, position.Y + Engine.tiley / 2 - (float)range, (float)range * 2, (float)range * 2);
-            Engine.graphics.DrawEllipse(pen, position.X + Engine.tilex / 2 - (float)range, position.Y + Engine.tiley / 2 - (float)range, (float)range * 2, (float)range * 2);
+            using (var brush = new SolidBrush(Color.FromArgb(100, Color.Gray)))
+            using (var pen = new Pen(brush, 5))
+            {
+                Engine.graphics.FillEllipse(brush, position.X + Engine.tilex / 2 - (float)range, position.Y + Engine.tiley / 2 - (float)range, (float)range * 2, (float)range * 2);
+                Engine.graphics.DrawEllipse(pen, position.X + Engine.tilex / 2 - (float)range, position.Y + Engine.tiley / 2 - (float)range, (float)range * 2, (float)range * 2);
+            }
         }
 
         public Enemy DetectEnemy()
